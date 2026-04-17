@@ -1,0 +1,36 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run basic test
+        run: echo "No test file yet, pipeline working"
+
+      - name: Build Docker image
+        run: docker build -t node-cicd-api .
+
+      - name: Run Docker container
+        run: docker run -d -p 3000:3000 --name node-api-container node-cicd-api
+
+      - name: Check health endpoint
+        run: |
+          sleep 5
+          curl http://localhost:3000/health
